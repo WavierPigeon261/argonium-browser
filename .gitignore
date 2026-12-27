@@ -1,3 +1,7 @@
 /build
 __pycache__/
 *.py[cod]
+build-analysis.txt
+build-extra.txt
+files.ps1
+files1.ps1
