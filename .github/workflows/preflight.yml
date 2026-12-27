@@ -1,5 +1,20 @@
 name: preflight
+
 on:
+  workflow_dispatch:
+    inputs:
+      python-version:
+        type: string
+        required: false
+        default: '3.12'
+      x86:
+        type: boolean
+        required: false
+        default: false
+      arm:
+        type: boolean
+        required: false
+        default: false
   workflow_call:
     inputs:
       python-version:
