@@ -1,6 +1,12 @@
 name: build-arm
 on:
   workflow_dispatch:
+    inputs:
+      skip_preflight:
+        description: Skip preflight when a separate candidate preflight has already passed
+        type: boolean
+        required: false
+        default: false
   push:
     tags:
       - '*'
@@ -16,4 +22,5 @@ jobs:
   build:
     uses: ./.github/workflows/reusable-build.yml
     with:
+      skip_preflight: ${{ inputs.skip_preflight || false }}
       arm: true

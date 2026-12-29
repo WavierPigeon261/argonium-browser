@@ -93,9 +93,20 @@ jobs:
           git switch --create "$branch" origin/master
 
           if ! git merge --no-ff --no-edit "$UPSTREAM_COMMIT"; then
-            git merge --abort || true
-            echo "::error::Could not merge upstream master automatically."
-            exit 1
+            conflicts="$(git diff --name-only --diff-filter=U)"
+            if [[ "$conflicts" != "patches/series" ]]; then
+              git merge --abort
+              echo "::error::Could not merge upstream master automatically; conflicts: ${conflicts:-unknown}."
+              exit 1
+            fi
+
+            git show "${UPSTREAM_COMMIT}:patches/series" > "$RUNNER_TEMP/upstream-series"
+            git show "HEAD:patches/series" > "$RUNNER_TEMP/argonium-series"
+            python devutils/merge_patch_series.py \
+              "$RUNNER_TEMP/upstream-series" \
+              "$RUNNER_TEMP/argonium-series" > patches/series
+            git add patches/series
+            git commit --no-edit
           fi
 
           git submodule update --init --recursive
@@ -153,7 +164,7 @@ jobs:
               `- Upstream source commit: [${process.env.UPSTREAM_COMMIT}](https://github.com/ungoogled-software/ungoogled-chromium-windows/commit/${process.env.UPSTREAM_COMMIT}).`,
               `- Candidate commit: \`${process.env.CANDIDATE_SHA}\`.`,
               '',
-              'The workflow will run patch preflight and start x64, x86, and ARM builds only if preflight passes. This PR is not merged automatically, and it will not publish a release.',
+              'After patch preflight passes, the workflow dispatches the separate x64, x86, and ARM build workflows for this candidate. This PR is not merged automatically, and it will not publish a release.',
             ].join('\n');
 
             const pullRequest = await github.rest.pulls.create({
@@ -175,132 +186,85 @@ jobs:
     with:
       ref: ${{ needs.sync.outputs.candidate_sha }}
 
-  build-x64:
+  trigger-builds:
     needs:
       - sync
       - preflight-candidate
     if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
-    uses: ./.github/workflows/reusable-build.yml
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
-    with:
-      ref: ${{ needs.sync.outputs.candidate_sha }}
-      skip_preflight: true
+      actions: write
+    steps:
+      - name: Dispatch separate architecture build workflows
+        uses: actions/github-script@v9
+        env:
+          CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
+        with:
+          script: |
+            const workflows = ['build-x64.yml', 'build-x86.yml', 'build-arm.yml'];
+            const failures = [];
 
-  build-x86:
-    needs:
-      - sync
-      - preflight-candidate
-    if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
-    uses: ./.github/workflows/reusable-build.yml
-    permissions:
-      contents: read
-    with:
-      ref: ${{ needs.sync.outputs.candidate_sha }}
-      skip_preflight: true
-      x86: true
+            for (const workflow_id of workflows) {
+              try {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  workflow_id,
+                  ref: process.env.CANDIDATE_REF,
+                  inputs: { skip_preflight: 'true' },
+                });
+                core.notice(`Dispatched ${workflow_id} for ${process.env.CANDIDATE_REF}.`);
+              } catch (error) {
+                const message = `${workflow_id}: ${error.message}`;
+                core.error(message);
+                failures.push(message);
+              }
+            }
 
-  build-arm:
-    needs:
-      - sync
-      - preflight-candidate
-    if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
-    uses: ./.github/workflows/reusable-build.yml
-    permissions:
-      contents: read
-    with:
-      ref: ${{ needs.sync.outputs.candidate_sha }}
-      skip_preflight: true
-      arm: true
+            if (failures.length > 0) {
+              core.setFailed(`Some architecture workflows could not be dispatched: ${failures.join('; ')}`);
+            }
 
   notify-failure:
     needs:
       - sync
       - create-pr
       - preflight-candidate
-      - build-x64
-      - build-x86
-      - build-arm
+      - trigger-builds
     if: >-
       always() &&
       (
         needs.sync.result == 'failure' ||
         needs['create-pr'].result == 'failure' ||
         needs['preflight-candidate'].result == 'failure' ||
-        needs['build-x64'].result == 'failure' ||
-        needs['build-x86'].result == 'failure' ||
-        needs['build-arm'].result == 'failure'
+        needs['trigger-builds'].result == 'failure'
       )
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
     steps:
-      - name: Create or update failure issue
-        uses: actions/github-script@v9
+      - name: Write failure summary
         env:
           LOCAL_VERSION: ${{ needs.sync.outputs.local_version }}
           UPSTREAM_VERSION: ${{ needs.sync.outputs.upstream_version }}
           UPSTREAM_COMMIT: ${{ needs.sync.outputs.upstream_commit }}
           CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
           SYNC_RESULT: ${{ needs.sync.result }}
-          X64_RESULT: ${{ needs['build-x64'].result }}
-          X86_RESULT: ${{ needs['build-x86'].result }}
-          ARM_RESULT: ${{ needs['build-arm'].result }}
           PR_RESULT: ${{ needs['create-pr'].result }}
           PREFLIGHT_RESULT: ${{ needs['preflight-candidate'].result }}
+          DISPATCH_RESULT: ${{ needs['trigger-builds'].result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        with:
-          script: |
-            const version = process.env.UPSTREAM_VERSION;
-            const title = `Argonium Chromium ${version} automation failed`;
-            const { data: issues } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'all',
-              per_page: 100,
-            });
-            let issue = issues.find((item) =>
-              !item.pull_request && item.title === title
-            );
-
-            const report = [
-              `Automated update run: ${process.env.RUN_URL}`,
-              '',
-              `- Current Argonium pin: \`${process.env.LOCAL_VERSION || 'unknown'}\``,
-              `- Upstream pin: \`${version || 'unknown'}\``,
-              `- Candidate branch: \`${process.env.CANDIDATE_REF || 'not created'}\``,
-              `- Upstream commit: \`${process.env.UPSTREAM_COMMIT || 'unknown'}\``,
-              `- Sync job: \`${process.env.SYNC_RESULT}\``,
-              `- Pull request job: \`${process.env.PR_RESULT}\``,
-              `- Patch preflight: \`${process.env.PREFLIGHT_RESULT}\``,
-              `- x64 / x86 / ARM jobs: \`${process.env.X64_RESULT}\` / \`${process.env.X86_RESULT}\` / \`${process.env.ARM_RESULT}\``,
-              '',
-              'Open the failed job in the run above for patch/hunk or build details. The workflow does not merge the candidate into `master` or publish a release.',
-            ].join('\n');
-
-            if (!issue) {
-              const created = await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body: report,
-              });
-              core.notice(`Created failure issue #${created.data.number}.`);
-              return;
-            }
-
-            if (issue.state === 'closed') {
-              await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                state: 'open',
-              });
-            }
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue.number,
-              body: report,
-            });
-            core.notice(`Updated failure issue #${issue.number}.`);
+        run: |
+          {
+            echo "## Upstream Chromium automation failed"
+            echo
+            echo "Run: ${RUN_URL}"
+            echo "- Current Argonium pin: \`${LOCAL_VERSION:-unknown}\`"
+            echo "- Upstream pin: \`${UPSTREAM_VERSION:-unknown}\`"
+            echo "- Candidate branch: \`${CANDIDATE_REF:-not created}\`"
+            echo "- Upstream commit: \`${UPSTREAM_COMMIT:-unknown}\`"
+            echo "- Sync job: \`${SYNC_RESULT}\`"
+            echo "- Pull request job: \`${PR_RESULT}\`"
+            echo "- Patch preflight: \`${PREFLIGHT_RESULT}\`"
+            echo "- Build dispatch job: \`${DISPATCH_RESULT}\`"
+            echo
+            echo "Open the failed job in the run above for details. The workflow does not merge the candidate into master or publish a release."
+          } >> "$GITHUB_STEP_SUMMARY"
