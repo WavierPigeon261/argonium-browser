@@ -14,8 +14,7 @@ class PatchSeriesMergeTests(unittest.TestCase):
         self.assertEqual(
             merged,
             'upstream-a.patch\nupstream-b.patch\n'
-            'ungoogled-chromium/windows/windows-argonium-branding.patch\n'
-            'ungoogled-chromium/windows/windows-disable-private-verification-tokens.patch\n',
+            'ungoogled-chromium/windows/windows-argonium-branding.patch\n',
         )
 
     def test_drops_entries_removed_from_upstream(self):

@@ -77,12 +77,35 @@ jobs:
 
           existing_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 {print $1}')"
           if [[ -n "$existing_sha" ]]; then
-            echo "sha=${existing_sha}" >> "$GITHUB_OUTPUT"
-            if [[ "$RERUN_CANDIDATE" == "true" ]]; then
-              echo "run_candidate=true" >> "$GITHUB_OUTPUT"
-            else
+            if [[ "$RERUN_CANDIDATE" != "true" ]]; then
+              echo "sha=${existing_sha}" >> "$GITHUB_OUTPUT"
               echo "run_candidate=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git show origin/master:devutils/merge_patch_series.py > "$RUNNER_TEMP/merge_patch_series.py"
+            git fetch origin "${branch}:refs/remotes/origin/${branch}"
+            git switch --create "$branch" "refs/remotes/origin/${branch}"
+            cp upstream/patches/series "$RUNNER_TEMP/upstream-series"
+            git show origin/master:patches/series > "$RUNNER_TEMP/argonium-series"
+            python "$RUNNER_TEMP/merge_patch_series.py" \
+              "$RUNNER_TEMP/upstream-series" \
+              "$RUNNER_TEMP/argonium-series" > patches/series
+            git add patches/series
+            if ! git diff --cached --quiet; then
+              git commit -m "Refresh patch series for Chromium ${UPSTREAM_VERSION}"
+            fi
+            git submodule update --init --recursive
+            candidate_version="$(cat ungoogled-chromium/chromium_version.txt)"
+            if [[ "$candidate_version" != "$UPSTREAM_VERSION" ]]; then
+              echo "::error::Candidate pins Chromium ${candidate_version}, expected ${UPSTREAM_VERSION}."
+              exit 1
+            fi
+            git push origin "$branch"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "run_candidate=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -100,7 +123,7 @@ jobs:
               exit 1
             fi
 
-            git show "${UPSTREAM_COMMIT}:patches/series" > "$RUNNER_TEMP/upstream-series"
+            cp upstream/patches/series "$RUNNER_TEMP/upstream-series"
             git show "HEAD:patches/series" > "$RUNNER_TEMP/argonium-series"
             python devutils/merge_patch_series.py \
               "$RUNNER_TEMP/upstream-series" \
@@ -167,15 +190,29 @@ jobs:
               'After patch preflight passes, the workflow dispatches the separate x64, x86, and ARM build workflows for this candidate. This PR is not merged automatically, and it will not publish a release.',
             ].join('\n');
 
-            const pullRequest = await github.rest.pulls.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              head: branch,
-              base: 'master',
-              title,
-              body,
-            });
-            core.notice(`Created candidate pull request #${pullRequest.data.number}.`);
+            try {
+              const pullRequest = await github.rest.pulls.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                head: branch,
+                base: 'master',
+                title,
+                body,
+              });
+              core.notice(`Created candidate pull request #${pullRequest.data.number}.`);
+            } catch (error) {
+              if (
+                error.status !== 403 ||
+                !error.message.includes('not permitted to create or approve pull requests')
+              ) {
+                throw error;
+              }
+              core.warning('GitHub Actions cannot create pull requests in this repository. Enable that setting or open the candidate PR manually; preflight/builds can still continue.');
+              await core.summary
+                .addHeading('Candidate PR not created')
+                .addRaw('GitHub Actions is not permitted to create pull requests in this repository. Open the candidate branch manually or enable the repository Actions setting.\n')
+                .write();
+            }
 
   preflight-candidate:
     needs: sync

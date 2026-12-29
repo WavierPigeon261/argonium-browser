@@ -2,13 +2,10 @@
 """Merge upstream and Argonium patch-series ordering without stale upstream entries."""
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 DOWNSTREAM_PATCH_PREFIX = 'ungoogled-chromium/windows/windows-argonium-'
-DOWNSTREAM_PATCHES = {
-    'ungoogled-chromium/windows/windows-disable-private-verification-tokens.patch',
-}
 
 
 def _entries(content: str) -> list[str]:
@@ -26,7 +23,7 @@ def merge_patch_series(upstream: str, local: str) -> str:
     downstream_entries = [
         entry
         for entry in local_entries
-        if entry.startswith(DOWNSTREAM_PATCH_PREFIX) or entry in DOWNSTREAM_PATCHES
+        if entry.startswith(DOWNSTREAM_PATCH_PREFIX)
     ]
     merged = upstream_entries + [
         entry for entry in downstream_entries if entry not in seen
@@ -52,7 +49,6 @@ def main() -> None:
         for entry in local_entries
         if entry not in upstream_entries
         and not entry.startswith(DOWNSTREAM_PATCH_PREFIX)
-        and entry not in DOWNSTREAM_PATCHES
     ]
     if stale_entries:
         print(
