@@ -24,7 +24,6 @@ ungoogled-chromium/windows/windows-fix-unsupported-llvm-flags.patch
 ungoogled-chromium/windows/windows-fix-python.patch
 ungoogled-chromium/windows/windows-fix-typescript-lib-dom.patch
 ungoogled-chromium/windows/windows-argonium-branding.patch
-ungoogled-chromium/windows/windows-disable-private-verification-tokens.patch
 ungoogled-chromium/windows/windows-argonium-bundled-extensions.patch
 ungoogled-chromium/windows/windows-argonium-new-tab.patch
 ungoogled-chromium/windows/windows-argonium-first-run.patch
