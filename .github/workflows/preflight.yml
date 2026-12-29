@@ -7,6 +7,10 @@ on:
         type: string
         required: false
         default: '3.12'
+      ref:
+        type: string
+        required: false
+        default: ''
       x86:
         type: boolean
         required: false
@@ -21,6 +25,10 @@ on:
         type: string
         required: false
         default: '3.12'
+      ref:
+        type: string
+        required: false
+        default: ''
       x86:
         type: boolean
         required: false
@@ -39,6 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref || github.sha }}
           submodules: 'recursive'
       - uses: actions/setup-python@v6
         with:

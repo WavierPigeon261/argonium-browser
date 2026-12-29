@@ -1,0 +1,306 @@
+name: Check and build upstream Chromium update
+
+on:
+  schedule:
+    - cron: '23 14 * * 1'
+  workflow_dispatch:
+    inputs:
+      rerun_candidate:
+        description: Re-run preflight and builds for the existing upstream candidate
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-upstream-version
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      local_version: ${{ steps.compare.outputs.local_version }}
+      upstream_version: ${{ steps.compare.outputs.upstream_version }}
+      update_available: ${{ steps.compare.outputs.update_available }}
+      upstream_commit: ${{ steps.upstream.outputs.commit }}
+      candidate_ref: ${{ steps.candidate.outputs.ref }}
+      candidate_sha: ${{ steps.candidate.outputs.sha }}
+      run_candidate: ${{ steps.candidate.outputs.run_candidate }}
+    steps:
+      - name: Checkout Argonium
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Checkout upstream Windows repository
+        uses: actions/checkout@v7
+        with:
+          repository: ungoogled-software/ungoogled-chromium-windows
+          ref: master
+          path: upstream
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Read upstream commit
+        id: upstream
+        run: echo "commit=$(git -C upstream rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Compare pinned Chromium versions
+        id: compare
+        run: |
+          python devutils/check_upstream_version.py \
+            "$(cat ungoogled-chromium/chromium_version.txt)" \
+            "$(cat upstream/ungoogled-chromium/chromium_version.txt)" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Prepare or reuse candidate branch
+        id: candidate
+        if: steps.compare.outputs.update_available == 'true'
+        env:
+          UPSTREAM_COMMIT: ${{ steps.upstream.outputs.commit }}
+          UPSTREAM_VERSION: ${{ steps.compare.outputs.upstream_version }}
+          RERUN_CANDIDATE: ${{ inputs.rerun_candidate }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          branch="automation/upstream-chromium-${UPSTREAM_VERSION}"
+          echo "ref=${branch}" >> "$GITHUB_OUTPUT"
+          git fetch origin master
+
+          existing_sha="$(git ls-remote --heads origin "refs/heads/${branch}" | awk 'NR == 1 {print $1}')"
+          if [[ -n "$existing_sha" ]]; then
+            echo "sha=${existing_sha}" >> "$GITHUB_OUTPUT"
+            if [[ "$RERUN_CANDIDATE" == "true" ]]; then
+              echo "run_candidate=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "run_candidate=false" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/ungoogled-software/ungoogled-chromium-windows.git
+          git fetch --no-tags upstream master
+          git switch --create "$branch" origin/master
+
+          if ! git merge --no-ff --no-edit "$UPSTREAM_COMMIT"; then
+            git merge --abort || true
+            echo "::error::Could not merge upstream master automatically."
+            exit 1
+          fi
+
+          git submodule update --init --recursive
+          candidate_version="$(cat ungoogled-chromium/chromium_version.txt)"
+          if [[ "$candidate_version" != "$UPSTREAM_VERSION" ]]; then
+            echo "::error::Candidate pins Chromium ${candidate_version}, expected ${UPSTREAM_VERSION}."
+            exit 1
+          fi
+
+          git push origin "$branch"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "run_candidate=true" >> "$GITHUB_OUTPUT"
+
+  create-pr:
+    needs: sync
+    if: needs.sync.outputs.update_available == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Create or reuse update pull request
+        uses: actions/github-script@v9
+        env:
+          CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
+          CANDIDATE_SHA: ${{ needs.sync.outputs.candidate_sha }}
+          LOCAL_VERSION: ${{ needs.sync.outputs.local_version }}
+          UPSTREAM_VERSION: ${{ needs.sync.outputs.upstream_version }}
+          UPSTREAM_COMMIT: ${{ needs.sync.outputs.upstream_commit }}
+        with:
+          script: |
+            const branch = process.env.CANDIDATE_REF;
+            const title = `Update Chromium to ${process.env.UPSTREAM_VERSION}`;
+            const { data: pullRequests } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              head: `${context.repo.owner}:${branch}`,
+              base: 'master',
+              per_page: 100,
+            });
+            const existing = pullRequests.find((pullRequest) =>
+              pullRequest.head.ref === branch
+            );
+
+            if (existing) {
+              core.notice(`Candidate pull request #${existing.number} already exists (${existing.state}).`);
+              return;
+            }
+
+            const body = [
+              'This candidate was prepared by the scheduled upstream version workflow.',
+              '',
+              `- Argonium currently pins Chromium \`${process.env.LOCAL_VERSION}\`.`,
+              `- This branch updates to Chromium \`${process.env.UPSTREAM_VERSION}\`.`,
+              `- Upstream source commit: [${process.env.UPSTREAM_COMMIT}](https://github.com/ungoogled-software/ungoogled-chromium-windows/commit/${process.env.UPSTREAM_COMMIT}).`,
+              `- Candidate commit: \`${process.env.CANDIDATE_SHA}\`.`,
+              '',
+              'The workflow will run patch preflight and start x64, x86, and ARM builds only if preflight passes. This PR is not merged automatically, and it will not publish a release.',
+            ].join('\n');
+
+            const pullRequest = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: branch,
+              base: 'master',
+              title,
+              body,
+            });
+            core.notice(`Created candidate pull request #${pullRequest.data.number}.`);
+
+  preflight-candidate:
+    needs: sync
+    if: needs.sync.outputs.run_candidate == 'true'
+    uses: ./.github/workflows/preflight.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.sync.outputs.candidate_sha }}
+
+  build-x64:
+    needs:
+      - sync
+      - preflight-candidate
+    if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
+    uses: ./.github/workflows/reusable-build.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.sync.outputs.candidate_sha }}
+      skip_preflight: true
+
+  build-x86:
+    needs:
+      - sync
+      - preflight-candidate
+    if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
+    uses: ./.github/workflows/reusable-build.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.sync.outputs.candidate_sha }}
+      skip_preflight: true
+      x86: true
+
+  build-arm:
+    needs:
+      - sync
+      - preflight-candidate
+    if: needs.sync.outputs.run_candidate == 'true' && needs['preflight-candidate'].result == 'success'
+    uses: ./.github/workflows/reusable-build.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.sync.outputs.candidate_sha }}
+      skip_preflight: true
+      arm: true
+
+  notify-failure:
+    needs:
+      - sync
+      - create-pr
+      - preflight-candidate
+      - build-x64
+      - build-x86
+      - build-arm
+    if: >-
+      always() &&
+      (
+        needs.sync.result == 'failure' ||
+        needs['create-pr'].result == 'failure' ||
+        needs['preflight-candidate'].result == 'failure' ||
+        needs['build-x64'].result == 'failure' ||
+        needs['build-x86'].result == 'failure' ||
+        needs['build-arm'].result == 'failure'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update failure issue
+        uses: actions/github-script@v9
+        env:
+          LOCAL_VERSION: ${{ needs.sync.outputs.local_version }}
+          UPSTREAM_VERSION: ${{ needs.sync.outputs.upstream_version }}
+          UPSTREAM_COMMIT: ${{ needs.sync.outputs.upstream_commit }}
+          CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
+          SYNC_RESULT: ${{ needs.sync.result }}
+          X64_RESULT: ${{ needs['build-x64'].result }}
+          X86_RESULT: ${{ needs['build-x86'].result }}
+          ARM_RESULT: ${{ needs['build-arm'].result }}
+          PR_RESULT: ${{ needs['create-pr'].result }}
+          PREFLIGHT_RESULT: ${{ needs['preflight-candidate'].result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const version = process.env.UPSTREAM_VERSION;
+            const title = `Argonium Chromium ${version} automation failed`;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100,
+            });
+            let issue = issues.find((item) =>
+              !item.pull_request && item.title === title
+            );
+
+            const report = [
+              `Automated update run: ${process.env.RUN_URL}`,
+              '',
+              `- Current Argonium pin: \`${process.env.LOCAL_VERSION || 'unknown'}\``,
+              `- Upstream pin: \`${version || 'unknown'}\``,
+              `- Candidate branch: \`${process.env.CANDIDATE_REF || 'not created'}\``,
+              `- Upstream commit: \`${process.env.UPSTREAM_COMMIT || 'unknown'}\``,
+              `- Sync job: \`${process.env.SYNC_RESULT}\``,
+              `- Pull request job: \`${process.env.PR_RESULT}\``,
+              `- Patch preflight: \`${process.env.PREFLIGHT_RESULT}\``,
+              `- x64 / x86 / ARM jobs: \`${process.env.X64_RESULT}\` / \`${process.env.X86_RESULT}\` / \`${process.env.ARM_RESULT}\``,
+              '',
+              'Open the failed job in the run above for patch/hunk or build details. The workflow does not merge the candidate into `master` or publish a release.',
+            ].join('\n');
+
+            if (!issue) {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body: report,
+              });
+              core.notice(`Created failure issue #${created.data.number}.`);
+              return;
+            }
+
+            if (issue.state === 'closed') {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'open',
+              });
+            }
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: report,
+            });
+            core.notice(`Updated failure issue #${issue.number}.`);
