@@ -21,11 +21,9 @@ ungoogled-chromium/windows/windows-fix-complex-builtins.patch
 ungoogled-chromium/windows/windows-fix-remove-unused-preferences-fields.patch
 ungoogled-chromium/windows/windows-fix-missing-includes.patch
 ungoogled-chromium/windows/windows-fix-unsupported-llvm-flags.patch
-ungoogled-chromium/windows/windows-fix-building-without-crubit.patch
 ungoogled-chromium/windows/windows-fix-python.patch
 ungoogled-chromium/windows/windows-fix-typescript-lib-dom.patch
 ungoogled-chromium/windows/windows-argonium-branding.patch
-ungoogled-chromium/windows/windows-disable-private-verification-tokens.patch
 ungoogled-chromium/windows/windows-argonium-bundled-extensions.patch
 ungoogled-chromium/windows/windows-argonium-new-tab.patch
 ungoogled-chromium/windows/windows-argonium-first-run.patch
