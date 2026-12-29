@@ -10,18 +10,18 @@
      outputs = [ "$root_out_dir/extensions/{{source_file_part}}" ]
    }
 +
-+  copy("spectre_ublock_origin") {
++  copy("argonium_ublock_origin") {
 +    sources = [
 +      "fkgkibajhfbepljeaefdnfnegdcjomkh.json",
-+      "Spectre-uBlock-Origin.crx",
++      "Argonium-uBlock-Origin.crx",
 +    ]
 +    outputs = [ "$root_out_dir/extensions/{{source_file_part}}" ]
 +  }
 +
-+  copy("spectre_chromium_web_store") {
++  copy("argonium_chromium_web_store") {
 +    sources = [
 +      "ocaahdebbfolfmndjeplogmgcagdmblk.json",
-+      "Spectre-Chromium-Web-Store.crx",
++      "Argonium-Chromium-Web-Store.crx",
 +    ]
 +    outputs = [ "$root_out_dir/extensions/required/{{source_file_part}}" ]
 +  }
@@ -29,8 +29,8 @@
 +  group("default_extensions") {
 +    deps = [
 +      ":external_extensions_manifest",
-+      ":spectre_chromium_web_store",
-+      ":spectre_ublock_origin",
++      ":argonium_chromium_web_store",
++      ":argonium_ublock_origin",
 +    ]
 +  }
  } else {
@@ -50,14 +50,14 @@
 +++ b/chrome/browser/extensions/default_extensions/fkgkibajhfbepljeaefdnfnegdcjomkh.json
 @@ -0,0 +1,4 @@
 +{
-+  "external_crx": "Spectre-uBlock-Origin.crx",
++  "external_crx": "Argonium-uBlock-Origin.crx",
 +  "external_version": "1.75.0"
 +}
 --- /dev/null
 +++ b/chrome/browser/extensions/default_extensions/ocaahdebbfolfmndjeplogmgcagdmblk.json
 @@ -0,0 +1,4 @@
 +{
-+  "external_crx": "Spectre-Chromium-Web-Store.crx",
++  "external_crx": "Argonium-Chromium-Web-Store.crx",
 +  "external_version": "1.5.5.4"
 +}
 --- a/chrome/browser/extensions/external_provider_impl.cc
@@ -66,26 +66,26 @@
          bundled_extension_creation_flags));
  #endif
  #if BUILDFLAG(IS_WIN)
-+    // Spectre bundled extensions. Auto-acknowledge them so Windows'
++    // Argonium bundled extensions. Auto-acknowledge them so Windows'
 +    // prompt_for_external_extensions does not install them disabled.
-+    auto spectre_bundled_provider = std::make_unique<ExternalProviderImpl>(
++    auto argonium_bundled_provider = std::make_unique<ExternalProviderImpl>(
 +        service,
 +        base::MakeRefCounted<ExternalPrefLoader>(
 +            chrome::DIR_EXTERNAL_EXTENSIONS, ExternalPrefLoader::NONE,
 +            nullptr),
 +        profile, ManifestLocation::kExternalPref,
 +        ManifestLocation::kExternalPrefDownload, Extension::NO_FLAGS);
-+    spectre_bundled_provider->set_auto_acknowledge(true);
-+    provider_list->push_back(std::move(spectre_bundled_provider));
-+    auto spectre_required_provider = std::make_unique<ExternalProviderImpl>(
++    argonium_bundled_provider->set_auto_acknowledge(true);
++    provider_list->push_back(std::move(argonium_bundled_provider));
++    auto argonium_required_provider = std::make_unique<ExternalProviderImpl>(
 +        service,
 +        base::MakeRefCounted<ExternalPrefLoader>(
-+            chrome::DIR_SPECTRE_REQUIRED_EXTENSIONS, ExternalPrefLoader::NONE,
++            chrome::DIR_ARGONIUM_REQUIRED_EXTENSIONS, ExternalPrefLoader::NONE,
 +            nullptr),
 +        profile, ManifestLocation::kExternalComponent,
 +        ManifestLocation::kExternalPrefDownload, Extension::NO_FLAGS);
-+    spectre_required_provider->set_auto_acknowledge(true);
-+    provider_list->push_back(std::move(spectre_required_provider));
++    argonium_required_provider->set_auto_acknowledge(true);
++    provider_list->push_back(std::move(argonium_required_provider));
      auto registry_provider = std::make_unique<ExternalProviderImpl>(
          service, new ExternalRegistryLoader, profile,
          ManifestLocation::kExternalRegistry,
@@ -96,7 +96,7 @@
                                         // installed when chrome is run.
  #endif
 +#if BUILDFLAG(IS_WIN)
-+  DIR_SPECTRE_REQUIRED_EXTENSIONS,  // Bundled extension directory.
++  DIR_ARGONIUM_REQUIRED_EXTENSIONS,  // Bundled extension directory.
 +#endif
    DIR_EXTERNAL_EXTENSIONS,  // Directory where installer places .crx files.
  
@@ -108,7 +108,7 @@
      }
  #endif
 +#if BUILDFLAG(IS_WIN)
-+    case chrome::DIR_SPECTRE_REQUIRED_EXTENSIONS:
++    case chrome::DIR_ARGONIUM_REQUIRED_EXTENSIONS:
 +      if (!base::PathService::Get(chrome::DIR_EXTERNAL_EXTENSIONS, &cur)) {
 +        return false;
 +      }
@@ -124,7 +124,7 @@
  bool ExtensionManagement::IsOffstoreInstallAllowed(
      const GURL& url,
      const GURL& referrer_url) const {
-+  // Spectre: allow Chrome Web Store CRX downloads. The bundled Chromium Web
++  // Argonium: allow Chrome Web Store CRX downloads. The bundled Chromium Web
 +  // Store helper opens them with chrome.tabs.create(), which sends no
 +  // referrer, so only the URL is checked. Every install still goes through
 +  // the normal extension install prompt.

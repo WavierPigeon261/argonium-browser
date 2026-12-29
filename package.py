@@ -5,7 +5,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """
-ungoogled-chromium packaging script for Microsoft Windows
+Argonium Browser packaging script for Microsoft Windows
 """
 
 import sys
@@ -62,7 +62,7 @@ def main():
     build_outputs = Path('build/src/out/Default')
 
     shutil.copyfile('build/src/out/Default/mini_installer.exe',
-        'build/ungoogled-chromium_{}-{}.{}_installer_{}.exe'.format(
+        'build/Argonium_{}-{}.{}_installer_{}.exe'.format(
             get_chromium_version(), _get_release_revision(),
             _get_packaging_revision(), _get_target_cpu(build_outputs)))
 
@@ -73,7 +73,7 @@ def main():
     except FileNotFoundError:
         pass
 
-    output = Path('build/ungoogled-chromium_{}-{}.{}_windows_{}.zip'.format(
+    output = Path('build/Argonium_{}-{}.{}_windows_{}.zip'.format(
         get_chromium_version(), _get_release_revision(),
         _get_packaging_revision(), _get_target_cpu(build_outputs)))
 
@@ -89,9 +89,9 @@ def main():
     bundled_extensions = [
         Path('extensions/external_extensions.json'),
         Path('extensions/fkgkibajhfbepljeaefdnfnegdcjomkh.json'),
-        Path('extensions/Spectre-uBlock-Origin.crx'),
+        Path('extensions/Argonium-uBlock-Origin.crx'),
         Path('extensions/required/ocaahdebbfolfmndjeplogmgcagdmblk.json'),
-        Path('extensions/required/Spectre-Chromium-Web-Store.crx'),
+        Path('extensions/required/Argonium-Chromium-Web-Store.crx'),
     ]
     for extension_file in bundled_extensions:
         if not (build_outputs / extension_file).is_file():

@@ -24,7 +24,7 @@
 @@ -1,5 +1,5 @@
  ${this.showLogo_ ? html`
 -  <div id="logo"></div>
-+  <div id="logo" role="img" aria-label="Spectre">Spectre</div>
++  <div id="logo" role="img" aria-label="Argonium">Argonium</div>
  ` : ''}
  ${this.showDoodle_ ? html`
    <div id="doodle">
@@ -35,10 +35,10 @@
    --ntp-module-see-more-font-weight: 500;
  }
 +
-+/* Spectre: @font-face is ignored inside shadow roots, so the ntp-logo
++/* Argonium: @font-face is ignored inside shadow roots, so the ntp-logo
 + * wordmark font is registered here at document level. */
 +@font-face {
-+  font-family: 'Spectre Poppins';
++  font-family: 'Argonium Poppins';
 +  font-weight: 700;
 +  font-display: swap;
 +  src: url(Poppins-Bold.ttf) format('truetype');
@@ -75,7 +75,7 @@
 +      var(--color-new-tab-page-secondary-foreground, #000));
 +  display: flex;
 +  forced-color-adjust: auto;
-+  font-family: 'Spectre Poppins', sans-serif;
++  font-family: 'Argonium Poppins', sans-serif;
 +  font-size: clamp(64px, 9vw, 112px);
 +  font-weight: 700;
 +  height: auto;
@@ -113,7 +113,7 @@ index 0c145046f3483873d8faf245d82d6235ddd9f5c0..b8c31af5c6e8f2b52d612a075c1ca3a7
    ]
 diff --git a/chrome/browser/resources/new_tab_page_third_party/logo.svg b/chrome/browser/resources/new_tab_page_third_party/logo.svg
 new file mode 100644
-index 0000000000000000000000000000000000000000..d61388814ce8e81860d6d7f3a517c09a74cd2735
+index 0000000000000000000000000000000000000000..e17577f8f344b07645d60346629a41fdeb592a9a
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page_third_party/logo.svg
 @@ -0,0 +1,20 @@
@@ -121,14 +121,14 @@ index 0000000000000000000000000000000000000000..d61388814ce8e81860d6d7f3a517c09a
 +<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
 +  <defs>
 +    <style>
-+      .cls-1{fill:#999999}
++      .cls-1{fill:#666666}
 +      .cls-2{fill:#1a1a1a}
-+      .cls-3{fill:#4d4d4d}
++      .cls-3{fill:#b3b3b3}
 +      .cls-4{fill:#ffffff}
-+      .cls-5{fill:#333333}
++      .cls-5{fill:#4d4d4d}
 +    </style>
 +  </defs>
-+  <title>Spectre Browser</title>
++  <title>Argonium</title>
 +  <g id="Layer_1" data-name="Layer 1">
 +    <path d="M256 256 L366.9 320 L256 512 C397.4 512 512 397.4 512 256 C512 209.4 499.5 165.7 477.7 128 L256 128 Z" class="cls-1"/>
 +    <path d="M256 0 C161.2 0 78.6 51.5 34.3 128 L145.1 320 L256 256 L256 128 L477.7 128 C433.4 51.5 350.7 0 256 0" class="cls-2"/>
@@ -138,7 +138,7 @@ index 0000000000000000000000000000000000000000..d61388814ce8e81860d6d7f3a517c09a
 +  </g>
 +</svg>
 diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
-index 1044c32c43b49e04f30668cd3de0f022a5d013f5..418b1c4c8e0375be3f2988bd93ab1399851d9783 100644
+index 1044c32c43b49e04f30668cd3de0f022a5d013f5..fd19386f46e9fafd992a889f64c2d3e2361c4222 100644
 --- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
 +++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
 @@ -1,57 +1,112 @@
@@ -164,7 +164,7 @@ index 1044c32c43b49e04f30668cd3de0f022a5d013f5..418b1c4c8e0375be3f2988bd93ab1399
 +  <meta charset="utf-8">
 +  <meta name="viewport" content="width=device-width, initial-scale=1">
 +  <meta name="color-scheme" content="light">
-+  <title>Spectre Browser - New Tab</title>
++  <title>Argonium - New Tab</title>
 +  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
 +  <link rel="stylesheet" href="styles.css">
 +  <script type="module" src="new_tab_page_third_party.js"></script>
@@ -202,7 +202,7 @@ index 1044c32c43b49e04f30668cd3de0f022a5d013f5..418b1c4c8e0375be3f2988bd93ab1399
 +  <main class="center-stage">
 +    <h1 class="brand">
 +      <img src="logo.svg" alt="" width="44" height="44" draggable="false">
-+      <span>Spectre Browser</span>
++      <span>Argonium</span>
 +    </h1>
  
 -      html[has-custom-background] {
@@ -305,10 +305,10 @@ index 1044c32c43b49e04f30668cd3de0f022a5d013f5..418b1c4c8e0375be3f2988bd93ab1399
 +</body>
  </html>
 diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
-index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..309ee06e079459aaf1348c3e23ee5ccd70be7e21 100644
+index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..5a4fc72a2022afb80efa64367477745659df8d7b 100644
 --- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
 +++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
-@@ -2,21 +2,84 @@
+@@ -2,21 +2,87 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
@@ -376,10 +376,13 @@ index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..309ee06e079459aaf1348c3e23ee5ccd
 +  url: string;
 +}
 +
-+const SHORTCUTS_KEY = 'spectre.ntp.shortcuts.v1';
-+const ENGINE_KEY = 'spectre.ntp.search-engine';
++const SHORTCUTS_KEY = 'argonium.ntp.shortcuts.v1';
++const LEGACY_SHORTCUTS_KEY = 'spectre.ntp.shortcuts.v1';
++const ENGINE_KEY = 'argonium.ntp.search-engine';
++const LEGACY_ENGINE_KEY = 'spectre.ntp.search-engine';
 +let engines: Array<{guid: string, name: string, isDefault: boolean}> = [];
-+let selectedEngineGuid = readStorage(ENGINE_KEY) || '';
++let selectedEngineGuid =
++    readStorage(ENGINE_KEY, LEGACY_ENGINE_KEY) || '';
 +let shortcuts: Shortcut[] = loadShortcuts();
 +let editingShortcutId: string|null = null;
 +let toastTimer = 0;
@@ -397,7 +400,7 @@ index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..309ee06e079459aaf1348c3e23ee5ccd
    const backgroundImage = `image-set(
        url(chrome://theme/IDR_THEME_NTP_BACKGROUND?${theme.id}) 1x,
        url(chrome://theme/IDR_THEME_NTP_BACKGROUND@2x?${theme.id}) 2x)`;
-@@ -24,9 +87,376 @@ callbackRouter.setTheme.addListener(theme => {
+@@ -24,9 +87,384 @@ callbackRouter.setTheme.addListener(theme => {
    style.backgroundRepeat = theme.backgroundTiling;
    style.backgroundPosition = theme.backgroundPosition;
    style.setProperty('--ntp-theme-text-color', skColorToRgba(theme.textColor));
@@ -461,9 +464,17 @@ index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..309ee06e079459aaf1348c3e23ee5ccd
 +  toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2800);
 +}
 +
-+function readStorage(key: string): string|null {
++function readStorage(key: string, legacyKey?: string): string|null {
 +  try {
-+    return localStorage.getItem(key);
++    const value = localStorage.getItem(key);
++    if (value !== null || !legacyKey) {
++      return value;
++    }
++    const legacyValue = localStorage.getItem(legacyKey);
++    if (legacyValue !== null) {
++      writeStorage(key, legacyValue);
++    }
++    return legacyValue;
 +  } catch {
 +    announce('Local storage is unavailable; changes may not persist.');
 +    return null;
@@ -507,7 +518,7 @@ index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..309ee06e079459aaf1348c3e23ee5ccd
 +}
 +
 +function loadShortcuts(): Shortcut[] {
-+  const saved = readStorage(SHORTCUTS_KEY);
++  const saved = readStorage(SHORTCUTS_KEY, LEGACY_SHORTCUTS_KEY);
 +  if (saved === null) {
 +    return [];
 +  }
@@ -1377,7 +1388,7 @@ index 0000000000000000000000000000000000000000..c03687e0d9fe600e59aada0ff7e40863
 +  }
 +}
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 139fecebd5645797d1c3f3989d664c38ac5fe241..a5034f98e6323837469dd160e29341b200d88ca5 100644
+index 139fecebd5645797d1c3f3989d664c38ac5fe241..aad745240fafbe47e8f03986e7cb1406081c50a0 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -330,7 +330,11 @@ void RegisterChromeWebUIConfigs() {

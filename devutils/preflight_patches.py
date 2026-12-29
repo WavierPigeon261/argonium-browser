@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Fast patch preflight for Spectre Browser.
+Fast patch preflight for Argonium Browser.
 
 Builds a sparse Chromium source tree containing only the files touched by the
 upstream ungoogled-chromium patches and our Windows patches, then applies the
@@ -40,11 +40,22 @@ ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / 'ungoogled-chromium'
 GITILES = 'https://chromium.googlesource.com/chromium/src'
 PATCH_FLAGS = ['-p1', '--ignore-whitespace', '--forward', '--no-backup-if-mismatch']
-BUNDLED_PATCH = 'windows-bundled-extensions.patch'
+BUNDLED_PATCH = 'windows-argonium-bundled-extensions.patch'
 REQUIRED_ASSETS = (
     'assets/branding/fonts/Poppins-Bold.ttf',
     'assets/branding/fonts/OFL.txt',
-    'assets/branding/icons/windows/SpectreBrowser.ico',
+    'assets/branding/icons/windows/Argonium.ico',
+    'assets/branding/icons/windows/Argonium-document.ico',
+    'assets/branding/icons/windows/Argonium-pdf.ico',
+    'assets/branding/icons/vector/Argonium.svg',
+    'assets/branding/icons/raster/Argonium-16.png',
+    'assets/branding/icons/raster/Argonium-22.png',
+    'assets/branding/icons/raster/Argonium-24.png',
+    'assets/branding/icons/raster/Argonium-32.png',
+    'assets/branding/icons/raster/Argonium-48.png',
+    'assets/branding/icons/raster/Argonium-64.png',
+    'assets/branding/icons/raster/Argonium-128.png',
+    'assets/branding/icons/raster/Argonium-256.png',
 )
 
 _errors = []
@@ -229,7 +240,7 @@ def _http_get(url, attempts=10):
     for attempt in range(attempts):
         _wait_for_throttle()
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'spectre-patch-preflight'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'argonium-patch-preflight'})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return resp.read()
         except urllib.error.HTTPError as exc:

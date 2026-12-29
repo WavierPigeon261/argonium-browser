@@ -5,7 +5,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """
-ungoogled-chromium build script for Microsoft Windows
+Argonium Browser build script for Microsoft Windows
 """
 
 import sys
@@ -114,11 +114,48 @@ def _apply_custom_branding(source_tree: Path):
     """Copies custom branding assets and rebrands the app in the source tree."""
     branding_root = _ROOT_DIR / 'assets' / 'branding'
 
-    icon_src = branding_root / 'icons' / 'windows' / 'SpectreBrowser.ico'
-    icon_dst = source_tree / 'chrome' / 'app' / 'theme' / 'chromium' / 'win' / 'chrome_launcher.ico'
-    if icon_src.exists():
-        icon_dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(icon_src, icon_dst)
+    icon_src = branding_root / 'icons' / 'windows' / 'Argonium.ico'
+    vector_src = branding_root / 'icons' / 'vector' / 'Argonium.svg'
+    raster_root = branding_root / 'icons' / 'raster'
+    theme_root = source_tree / 'chrome' / 'app' / 'theme' / 'chromium'
+    branding_files = [
+        (icon_src, theme_root / 'win' / 'chrome_launcher.ico'),
+        (icon_src, theme_root / 'win' / 'chromium.ico'),
+        (icon_src, theme_root / 'win' / 'app_list.ico'),
+        (branding_root / 'icons' / 'windows' / 'Argonium-document.ico',
+         theme_root / 'win' / 'chromium_doc.ico'),
+        (branding_root / 'icons' / 'windows' / 'Argonium-pdf.ico',
+         theme_root / 'win' / 'chromium_pdf.ico'),
+        (vector_src, theme_root / 'product_logo.svg'),
+    ]
+    branding_files.extend(
+        (raster_root / f'Argonium-{size}.png',
+         theme_root / f'product_logo_{size}_mono.png'
+         if size == 22 else theme_root / f'product_logo_{size}.png')
+        for size in (16, 22, 24, 48, 64, 128, 256))
+    for source, destination in branding_files:
+        if not source.is_file():
+            raise FileNotFoundError(source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+
+    animation_src = theme_root / 'product_logo_animation.svg'
+    if not animation_src.is_file():
+        raise FileNotFoundError(animation_src)
+    animation = animation_src.read_text(encoding=ENCODING)
+    animation_colors = {
+        '#669DF6': '#666666',
+        '#AECBFA': '#b3b3b3',
+        '#1967D2': '#1a1a1a',
+        '#1A73E8': '#4d4d4d',
+    }
+    for chromium_color, argonium_color in animation_colors.items():
+        if chromium_color not in animation:
+            raise ValueError(
+                f'Expected Chromium logo color {chromium_color} in '
+                f'{animation_src}')
+        animation = animation.replace(chromium_color, argonium_color)
+    animation_src.write_text(animation, encoding=ENCODING)
 
     font_src = branding_root / 'fonts' / 'Poppins-Bold.ttf'
     font_dst = (
@@ -137,7 +174,7 @@ def _apply_custom_branding(source_tree: Path):
     generated_resources = source_tree / 'chrome' / 'app' / 'generated_resources.grd'
     if generated_resources.exists():
         text = generated_resources.read_text(encoding=ENCODING)
-        updated = text.replace('Chromium', 'Spectre Browser')
+        updated = re.sub(r'\bChromium\b(?! Authors|\.org)', 'Argonium', text)
         if updated != text:
             generated_resources.write_text(updated, encoding=ENCODING)
 
@@ -159,8 +196,8 @@ def _stage_bundled_extensions(source_tree: Path, downloads_cache: Path,
         source_tree / 'chrome' / 'browser' / 'extensions' / 'default_extensions')
     extension_dir.mkdir(parents=True, exist_ok=True)
     extension_files = (
-        ('spectre-ublock-origin', 'Spectre-uBlock-Origin.crx'),
-        ('spectre-chromium-web-store', 'Spectre-Chromium-Web-Store.crx'),
+        ('argonium-ublock-origin', 'Argonium-uBlock-Origin.crx'),
+        ('argonium-chromium-web-store', 'Argonium-Chromium-Web-Store.crx'),
     )
     for section, filename in extension_files:
         download_path = downloads_cache / extension_downloads[section].download_filename

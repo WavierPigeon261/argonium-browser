@@ -20,14 +20,15 @@ async function run() {
     }
 
     const artifact = new DefaultArtifactClient();
-    const artifactName = x86 ? 'build-artifact-x86' : (arm ? 'build-artifact-arm' : 'build-artifact');
+    const artifactName = x86 ? 'argonium-build-artifact-x86' :
+        (arm ? 'argonium-build-artifact-arm' : 'argonium-build-artifact');
 
     if (from_artifact) {
         await exec.exec(process.execPath, [`${import.meta.dirname}\\download.js`, artifactName,
-            'C:\\ungoogled-chromium-windows\\build']);
-        await exec.exec('7z', ['x', 'C:\\ungoogled-chromium-windows\\build\\artifacts.zip',
-            '-oC:\\ungoogled-chromium-windows\\build', '-y']);
-        await io.rmRF('C:\\ungoogled-chromium-windows\\build\\artifacts.zip');
+            'C:\\argonium-browser\\build']);
+        await exec.exec('7z', ['x', 'C:\\argonium-browser\\build\\artifacts.zip',
+            '-oC:\\argonium-browser\\build', '-y']);
+        await io.rmRF('C:\\argonium-browser\\build\\artifacts.zip');
     }
 
     const args = ['build.py', '--ci', '-j', '2']
@@ -36,19 +37,20 @@ async function run() {
     if (arm)
         args.push('--arm')
     await exec.exec('python', ['-m', 'pip', 'install', 'httplib2==0.22.0', 'clang==21.1.7'], {
-        cwd: 'C:\\ungoogled-chromium-windows',
+        cwd: 'C:\\argonium-browser',
         ignoreReturnCode: true
     });
     const retCode = await exec.exec('python', args, {
-        cwd: 'C:\\ungoogled-chromium-windows',
+        cwd: 'C:\\argonium-browser',
         ignoreReturnCode: true
     });
     if (retCode === 0) {
         core.setOutput('finished', true);
-        const globber = await glob.create('C:\\ungoogled-chromium-windows\\build\\ungoogled-chromium*',
+        const globber = await glob.create('C:\\argonium-browser\\build\\Argonium_*',
             {matchDirectories: false});
         let packageList = await globber.glob();
-        const finalArtifactName = x86 ? 'chromium-x86' : (arm ? 'chromium-arm' : 'chromium');
+        const finalArtifactName = x86 ? 'argonium-x86' :
+            (arm ? 'argonium-arm' : 'argonium');
         for (let i = 0; i < 5; ++i) {
             try {
                 await artifact.deleteArtifact(finalArtifactName);
@@ -57,7 +59,7 @@ async function run() {
             }
             try {
                 await artifact.uploadArtifact(finalArtifactName, packageList,
-                    'C:\\ungoogled-chromium-windows\\build', {retentionDays: 4, compressionLevel: 0});
+                    'C:\\argonium-browser\\build', {retentionDays: 4, compressionLevel: 0});
                 break;
             } catch (e) {
                 console.error(`Upload artifact failed: ${e}`);
@@ -67,8 +69,8 @@ async function run() {
         }
     } else if (retCode === BUILD_TIMEOUT_EXIT_CODE) {
         await new Promise(r => setTimeout(r, 5000));
-        await exec.exec('7z', ['a', '-tzip', 'C:\\ungoogled-chromium-windows\\artifacts.zip',
-            'C:\\ungoogled-chromium-windows\\build\\src', '-mx=3', '-mtc=on'], {ignoreReturnCode: true});
+        await exec.exec('7z', ['a', '-tzip', 'C:\\argonium-browser\\artifacts.zip',
+            'C:\\argonium-browser\\build\\src', '-mx=3', '-mtc=on'], {ignoreReturnCode: true});
         for (let i = 0; i < 5; ++i) {
             try {
                 await artifact.deleteArtifact(artifactName);
@@ -76,8 +78,8 @@ async function run() {
                 // ignored
             }
             try {
-                await artifact.uploadArtifact(artifactName, ['C:\\ungoogled-chromium-windows\\artifacts.zip'],
-                    'C:\\ungoogled-chromium-windows', {retentionDays: 4, compressionLevel: 0});
+                await artifact.uploadArtifact(artifactName, ['C:\\argonium-browser\\artifacts.zip'],
+                    'C:\\argonium-browser', {retentionDays: 4, compressionLevel: 0});
                 break;
             } catch (e) {
                 console.error(`Upload artifact failed: ${e}`);

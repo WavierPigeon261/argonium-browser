@@ -1,0 +1,39 @@
+--- a/extensions/common/extension_urls.cc
++++ b/extensions/common/extension_urls.cc
+@@ -41,8 +41,9 @@
++// Keep the Web Store origins intact through domain substitution.
+-const char kChromeWebstoreBaseURL[] = "https://chrome.google.com/webstore";
++const char kChromeWebstoreBaseURL[] = "https://chrome.google" ".com/webstore";
+-const char kNewChromeWebstoreBaseURL[] = "https://chromewebstore.google.com/";
++const char kNewChromeWebstoreBaseURL[] = "https://chromewebstore.google" ".com/";
+ const char kModernWebGuidanceURL[] =
+     "https://developer.chrome.com/docs/extensions/ai/"
+     "build-with-ai#modern_web_guidance";
+ const char kChromeWebstoreUpdateURL[] =
+-    "https://clients2.google.com/service/update2/crx";
++    "https://clients2.google" ".com/service/update2/crx";
+-const char kChromeWebstoreApiURL[] = "https://chromewebstore.googleapis.com/";
++const char kChromeWebstoreApiURL[] = "https://chromewebstore.googleapis" ".com/";
+--- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
++++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+@@ -175,12 +175,12 @@
+     "google": {
+-      "name": "No Search",
+-      "keyword": "nosearch",
+-      "favicon_url": "about:blank",
+-      "search_url": "http://{searchTerms}",
++      "name": "DuckDuckGo",
++      "keyword": "duckduckgo.com",
++      "favicon_url": "https://duckduckgo.com/favicon.ico",
++      "base_builtin_resource_id": "SEARCH_ENGINE_DUCKDUCKGO",
++      "logo_url": "https://staticcdn.duckduckgo.com/android/DuckDuckGoLogo.png",
++      "search_url": "https://duckduckgo.com/?q={searchTerms}",
++      "suggest_url": "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
+       "new_tab_url": "about:blank",
+-      "type": "SEARCH_ENGINE_GOOGLE",
+-      "preconnect_to_search_url" : "ALLOWED",
+-      "prefetch_likely_navigations" : "ALLOWED",
+-      "send_x_geo_header": true,
++      "type": "SEARCH_ENGINE_DUCKDUCKGO",
+       "id": 1
+     },

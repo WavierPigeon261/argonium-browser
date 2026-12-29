@@ -2,14 +2,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
   <defs>
     <style>
-      .cls-1{fill:#999999}
+      .cls-1{fill:#666666}
       .cls-2{fill:#1a1a1a}
-      .cls-3{fill:#4d4d4d}
+      .cls-3{fill:#b3b3b3}
       .cls-4{fill:#ffffff}
-      .cls-5{fill:#333333}
+      .cls-5{fill:#4d4d4d}
     </style>
   </defs>
-  <title>chromium.svg</title>
+  <title>Argonium</title>
   <g id="Layer_1" data-name="Layer 1">
     <path d="M256 256 L366.9 320 L256 512 C397.4 512 512 397.4 512 256 C512 209.4 499.5 165.7 477.7 128 L256 128 Z" class="cls-1"/>
     <path d="M256 0 C161.2 0 78.6 51.5 34.3 128 L145.1 320 L256 256 L256 128 L477.7 128 C433.4 51.5 350.7 0 256 0" class="cls-2"/>

@@ -15,7 +15,7 @@ runs:
 
     - name: Init
       shell: pwsh
-      run: Copy-Item -Path . -Destination 'C:\ungoogled-chromium-windows' -Recurse
+      run: Copy-Item -Path . -Destination 'C:\argonium-browser' -Recurse
 
     - name: Setup Stage
       shell: pwsh

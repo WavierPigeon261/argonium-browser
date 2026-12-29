@@ -1,12 +1,10 @@
-# ungoogled-chromium-windows
+# Argonium Browser
 
-Windows packaging for [ungoogled-chromium](//github.com/Eloston/ungoogled-chromium).
+Windows browser fork based on [ungoogled-chromium](https://github.com/Eloston/ungoogled-chromium).
 
 ## Downloads
 
-[Download binaries from the Contributor Binaries website](//ungoogled-software.github.io/ungoogled-chromium-binaries/).
-
-Or install using `winget install --id=eloston.ungoogled-chromium -e`.
+[Download Argonium releases](https://github.com/WavierPigeon261/argonium-browser/releases).
 
 **Source Code**: It is recommended to use a tag via `git checkout` (see building instructions below). You may also use `master`, but it is for development and may not be stable.
 
@@ -55,8 +53,8 @@ NOTE: The default configuration will build 64-bit binaries for maximum security 
 Run in `Developer Command Prompt for VS` (as administrator):
 
 ```cmd
-git clone --recurse-submodules https://github.com/ungoogled-software/ungoogled-chromium-windows.git
-cd ungoogled-chromium-windows
+git clone --recurse-submodules https://github.com/WavierPigeon261/argonium-browser.git
+cd argonium-browser
 # Replace TAG_OR_BRANCH_HERE with a tag or branch name
 git checkout --recurse-submodules TAG_OR_BRANCH_HERE
 python3 build.py
@@ -89,9 +87,9 @@ ln -s /usr/bin/vim /usr/bin/vi
 
 1. Start `Developer Command Prompt for VS` and `MSYS2 MSYS` shell and navigate to source folder
 	1. `Developer Command Prompt for VS`
-		* `cd c:\path\to\repo\ungoogled-chromium-windows`
+		* `cd c:\path\to\repo\argonium-browser`
 	1. `MSYS2 MSYS`
-		* `cd /path/to/repo/ungoogled-chromium-windows`
+		* `cd /path/to/repo/argonium-browser`
 		* You can use Git Bash to determine the path to this repo
 		* Or, you can find it yourself via `/<drive letter>/<path with forward slashes>`
 1. Retrieve downloads
