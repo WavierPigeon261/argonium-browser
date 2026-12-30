@@ -3,7 +3,7 @@
 
 --- a/chrome/common/BUILD.gn
 +++ b/chrome/common/BUILD.gn
-@@ -132,7 +132,6 @@ source_set("request_code_constants") {
+@@ -134,7 +134,6 @@ source_set("request_code_constants") {
  static_library("common_lib") {
    visibility = [
      ":*",
@@ -11,7 +11,7 @@
    ]
    sources = [
      "actor/action_result.cc",
-@@ -378,7 +377,6 @@ static_library("common_lib") {
+@@ -384,7 +383,6 @@ static_library("common_lib") {
        "conflicts/remote_module_watcher_win.h",
      ]
      deps += [
@@ -29,7 +29,7 @@
  #include "chrome/install_static/install_details.h"
  #include "sandbox/policy/switches.h"
  #endif
-@@ -348,11 +347,6 @@ void InitChromeLogging(const base::Comma
+@@ -516,11 +515,6 @@ void InitChromeLogging(const base::Comma
  #if BUILDFLAG(IS_WIN)
    // Enable trace control and transport through event tracing for Windows.
    LogEventProvider::Initialize(kChromeTraceProviderName);

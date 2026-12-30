@@ -1,7 +1,6 @@
-diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 --- a/chrome/browser/resources/new_tab_page/BUILD.gn
 +++ b/chrome/browser/resources/new_tab_page/BUILD.gn
-@@ -17,6 +17,8 @@
+@@ -22,6 +22,8 @@
  
    static_files = [
      "new_tab_page.html",
@@ -10,36 +9,65 @@ diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/res
      "shared_vars.css",
    ]
  
-diff --git a/chrome/browser/resources/new_tab_page/logo.css b/chrome/browser/resources/new_tab_page/logo.css
+--- a/ui/webui/resources/tools/build_webui.gni
++++ b/ui/webui/resources/tools/build_webui.gni
+@@ -167,6 +167,7 @@
+     non_preprocessed_files_filter = [
+       "*.jpg",
+       "*.png",
++      "*.ttf",
+       "*.svg",
+     ]
+     static_non_preprocessed_files =
+--- a/chrome/browser/resources/new_tab_page/logo.html
++++ b/chrome/browser/resources/new_tab_page/logo.html
+@@ -1,5 +1,5 @@
+ ${this.showLogo_ ? html`
+-  <div id="logo"></div>
++  <div id="logo" role="img" aria-label="Argonium">Argonium</div>
+ ` : ''}
+ ${this.showDoodle_ ? html`
+   <div id="doodle">
+--- a/chrome/browser/resources/new_tab_page/shared_vars.css
++++ b/chrome/browser/resources/new_tab_page/shared_vars.css
+@@ -24,3 +24,12 @@
+   --ntp-module-secondary-line-height: 16px;
+   --ntp-module-see-more-font-weight: 500;
+ }
++
++/* Argonium: @font-face is ignored inside shadow roots, so the ntp-logo
++ * wordmark font is registered here at document level. */
++@font-face {
++  font-family: 'Argonium Poppins';
++  font-weight: 700;
++  font-display: swap;
++  src: url(Poppins-Bold.ttf) format('truetype');
++}
 --- a/chrome/browser/resources/new_tab_page/logo.css
 +++ b/chrome/browser/resources/new_tab_page/logo.css
-@@ -30,31 +30,19 @@
+@@ -31,27 +31,19 @@
  }
  
  #logo {
--  --ntp-logo-image:
--      url(chrome://resources/cr_components/searchbox/icons/google_logo.svg);
 -  forced-color-adjust: none;
 -  height: 92px;
 -  width: 272px;
 -}
 -
 -:host([use-google-logo26_]) #logo {
--  --ntp-logo-image:
--      url(chrome://resources/cr_components/searchbox/icons/google_logo_26/google_logo.svg);
 -  height: 82px;
 -  width: 270px;
 -}
 -
 -:host([single-colored]) #logo {
--  -webkit-mask-image: var(--ntp-logo-image);
+-  -webkit-mask-image: url(./icons/google_logo.svg);
 -  -webkit-mask-repeat: no-repeat;
 -  -webkit-mask-size: 100%;
 -  background-color: var(--ntp-logo-color);
 -}
 -
 -:host(:not([single-colored])) #logo {
--  background-image: var(--ntp-logo-image);
+-  background-image: url(./icons/google_logo.svg);
 -  background-repeat: no-repeat;
 -  background-size: 100%;
 +  align-items: center;
@@ -58,36 +86,11 @@ diff --git a/chrome/browser/resources/new_tab_page/logo.css b/chrome/browser/res
  }
  
  :host([doodle-boxed_]:not([show-tight-doodle-boxing_])) #imageDoodle {
-diff --git a/chrome/browser/resources/new_tab_page/logo.html b/chrome/browser/resources/new_tab_page/logo.html
---- a/chrome/browser/resources/new_tab_page/logo.html
-+++ b/chrome/browser/resources/new_tab_page/logo.html
-@@ -1,5 +1,5 @@
- ${this.showLogo_ ? html`
--  <div id="logo"></div>
-+  <div id="logo" role="img" aria-label="Argonium">Argonium</div>
- ` : ''}
- ${this.showDoodle_ ? html`
-   <div id="doodle">
-diff --git a/chrome/browser/resources/new_tab_page/shared_vars.css b/chrome/browser/resources/new_tab_page/shared_vars.css
---- a/chrome/browser/resources/new_tab_page/shared_vars.css
-+++ b/chrome/browser/resources/new_tab_page/shared_vars.css
-@@ -24,3 +24,12 @@
-   --ntp-module-secondary-line-height: 16px;
-   --ntp-module-see-more-font-weight: 500;
- }
-+
-+/* Argonium: @font-face is ignored inside shadow roots, so the ntp-logo
-+ * wordmark font is registered here at document level. */
-+@font-face {
-+  font-family: 'Argonium Poppins';
-+  font-weight: 700;
-+  font-display: swap;
-+  src: url(Poppins-Bold.ttf) format('truetype');
-+}
 diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
+index 0c145046f3483873d8faf245d82d6235ddd9f5c0..b8c31af5c6e8f2b52d612a075c1ca3a7cde60629 100644
 --- a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
 +++ b/chrome/browser/resources/new_tab_page_third_party/BUILD.gn
-@@ -9,14 +9,17 @@
+@@ -9,7 +9,11 @@ assert(enable_webui_ntp)
  
  build_webui("build") {
    grd_prefix = "new_tab_page_third_party"
@@ -97,9 +100,10 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome
 +    "new_tab_page_third_party.html",
 +    "styles.css",
 +  ]
-   ts_files = [ "new_tab_page_third_party.ts" ]
- 
-   mojo_files_deps = [ "//chrome/browser/ui/webui/new_tab_page_third_party:mojo_bindings_ts__generator" ]
+   ts_files = [
+     "browser_proxy.ts",
+     "new_tab_page_third_party.ts",
+@@ -19,7 +23,6 @@ build_webui("build") {
    mojo_files = [ "$root_gen_dir/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom-webui.ts" ]
  
    ts_deps = [
@@ -109,6 +113,7 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/BUILD.gn b/chrome
    ]
 diff --git a/chrome/browser/resources/new_tab_page_third_party/logo.svg b/chrome/browser/resources/new_tab_page_third_party/logo.svg
 new file mode 100644
+index 0000000000000000000000000000000000000000..e17577f8f344b07645d60346629a41fdeb592a9a
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page_third_party/logo.svg
 @@ -0,0 +1,20 @@
@@ -133,6 +138,7 @@ new file mode 100644
 +  </g>
 +</svg>
 diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
+index 1044c32c43b49e04f30668cd3de0f022a5d013f5..fd19386f46e9fafd992a889f64c2d3e2361c4222 100644
 --- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
 +++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.html
 @@ -1,57 +1,112 @@
@@ -299,9 +305,10 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +</body>
  </html>
 diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
+index 47cdc104bba97d95ef50cef97dcb7eb4bc69cf8f..5a4fc72a2022afb80efa64367477745659df8d7b 100644
 --- a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
 +++ b/chrome/browser/resources/new_tab_page_third_party/new_tab_page_third_party.ts
-@@ -2,31 +2,472 @@
+@@ -2,21 +2,87 @@
  // Use of this source code is governed by a BSD-style license that can be
  // found in the LICENSE file.
  
@@ -310,10 +317,10 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
  import {assert} from 'chrome://resources/js/assert.js';
  import {skColorToRgba} from 'chrome://resources/js/color_utils.js';
  
- import {browserProxyFactory} from './new_tab_page_third_party.mojom-webui.js';
+ import {BrowserProxy} from './browser_proxy.js';
  
 -
- const {callbackRouter, handler} = browserProxyFactory.getInstance();
+ const {callbackRouter, handler} = BrowserProxy.getInstance();
 +const searchForm = document.querySelector<HTMLFormElement>('#search-form');
 +const searchInput = document.querySelector<HTMLInputElement>('#search-input');
 +const engineToggle =
@@ -322,12 +329,11 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +const engineMonogram =
 +    document.querySelector<HTMLSpanElement>('#engine-monogram');
 +const engineMenu = document.querySelector<HTMLDivElement>('#engine-menu');
-+const engineEmpty =
-+    document.querySelector<HTMLParagraphElement>('#engine-empty');
++const engineEmpty = document.querySelector<HTMLParagraphElement>('#engine-empty');
 +const shortcutList =
 +    document.querySelector<HTMLDivElement>('#shortcut-list');
-+const shortcutDialog =
-+    document.querySelector<HTMLDialogElement>('#shortcut-dialog');
++const shortcutDialog = document.querySelector<HTMLDialogElement>(
++    '#shortcut-dialog');
 +const shortcutForm =
 +    document.querySelector<HTMLFormElement>('#shortcut-form');
 +const shortcutName =
@@ -386,23 +392,18 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
    html.toggleAttribute('has-custom-background', theme.hasCustomBackground);
    const style = html.style;
 -  style.backgroundColor = theme.colorBackground;
-+  style.backgroundColor = theme.hasCustomBackground ? theme.colorBackground :
-+                                                       '#f5f7fb';
++  style.backgroundColor =
++      theme.hasCustomBackground ? theme.colorBackground : '#f5f7fb';
 +  style.setProperty(
 +      '--ntp-theme-text-color',
 +      theme.hasCustomBackground ? skColorToRgba(theme.textColor) : '#202124');
    const backgroundImage = `image-set(
        url(chrome://theme/IDR_THEME_NTP_BACKGROUND?${theme.id}) 1x,
        url(chrome://theme/IDR_THEME_NTP_BACKGROUND@2x?${theme.id}) 2x)`;
-   style.backgroundImage = theme.hasCustomBackground ? backgroundImage : 'unset';
+@@ -24,9 +87,384 @@ callbackRouter.setTheme.addListener(theme => {
    style.backgroundRepeat = theme.backgroundTiling;
    style.backgroundPosition = theme.backgroundPosition;
--  style.setProperty('--ntp-theme-text-color', skColorToRgba(theme.textColor));
--
--  const mostVisitedElement = document.querySelector('cr-most-visited');
--  assert(mostVisitedElement);
--  mostVisitedElement.theme = theme.mostVisited;
--});
+   style.setProperty('--ntp-theme-text-color', skColorToRgba(theme.textColor));
 +});
 +
 +callbackRouter.setSearchEngines.addListener(searchEngines => {
@@ -453,7 +454,7 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +  }
 +});
 +
- handler.updateTheme();
++handler.updateTheme();
 +handler.updateSearchEngines();
 +
 +function announce(message: string) {
@@ -618,7 +619,10 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +  shortcutDialog.showModal();
 +  shortcutName.focus();
 +}
-+
+ 
+-  const mostVisitedElement = document.querySelector('cr-most-visited');
+-  assert(mostVisitedElement);
+-  mostVisitedElement.theme = theme.mostVisited;
 +function directNavigationUrl(query: string): string|null {
 +  if (/^(https?|chrome):/i.test(query)) {
 +    try {
@@ -734,7 +738,7 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +    shortcutDialog.close();
 +    announce('Shortcut removed.');
 +  }
-+});
+ });
 +
 +searchForm.addEventListener('submit', async event => {
 +  event.preventDefault();
@@ -783,9 +787,10 @@ diff --git a/chrome/browser/resources/new_tab_page_third_party/new_tab_page_thir
 +});
 +
 +renderShortcuts();
-+handler.updateTheme();
+ handler.updateTheme();
 diff --git a/chrome/browser/resources/new_tab_page_third_party/styles.css b/chrome/browser/resources/new_tab_page_third_party/styles.css
 new file mode 100644
+index 0000000000000000000000000000000000000000..c03687e0d9fe600e59aada0ff7e4086307063606
 --- /dev/null
 +++ b/chrome/browser/resources/new_tab_page_third_party/styles.css
 @@ -0,0 +1,593 @@
@@ -1383,24 +1388,34 @@ new file mode 100644
 +  }
 +}
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 139fecebd5645797d1c3f3989d664c38ac5fe241..aad745240fafbe47e8f03986e7cb1406081c50a0 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-@@ -339,8 +339,11 @@
+@@ -330,7 +330,11 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
    map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
 +#if BUILDFLAG(IS_ANDROID)
    map.AddWebUIConfig(std::make_unique<NewTabPageUIConfig>());
 +#else
-   map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
++  map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
 +#endif  // BUILDFLAG(IS_ANDROID)
    map.AddWebUIConfig(std::make_unique<CustomizeChromeUIConfig>());
  #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
  
+@@ -384,7 +388,6 @@ void RegisterChromeWebUIConfigs() {
+           multistep_filter_internals::MultistepFilterInternalsUIConfig>());
+ #if BUILDFLAG(ENABLE_WEBUI_NTP)
+   map.AddWebUIConfig(std::make_unique<NewTabFooterUIConfig>());
+-  map.AddWebUIConfig(std::make_unique<NewTabPageThirdPartyUIConfig>());
+ #endif  // BUILDFLAG(ENABLE_WEBUI_NTP)
+   map.AddWebUIConfig(std::make_unique<NewTabUIConfig>());
+   map.AddWebUIConfig(std::make_unique<OmniboxEverywhereUIConfig>());
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn b/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
+index f9e2c12d8618f1988ebd68fb1c007b9ba6ac07ce..679d86e346a7a512a1b8aa614f63a6813cb6ac23 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn
-@@ -10,10 +10,7 @@
+@@ -10,10 +10,7 @@ assert(enable_webui_ntp)
  mojom("mojo_bindings") {
    sources = [ "new_tab_page_third_party.mojom" ]
    webui_module_path = "/"
@@ -1411,38 +1426,45 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/BUILD.gn b/chrome/
 +  public_deps = [ "//skia/public/mojom" ]
  }
  
- # Thin public target providing headers without heavy deps.
-@@ -26,6 +23,7 @@
-     ":mojo_bindings",
-     "//chrome/browser/themes",
-     "//chrome/common",
-+    "//components/search_engines",
-     "//content/public/browser",
-     "//ui/webui",
-   ]
-@@ -42,20 +40,15 @@
-     ":new_tab_page_third_party",
-     "//base",
-     "//chrome/app/theme:theme_resources",
--    "//chrome/browser:browser_features",
-     "//chrome/browser/profiles:profile",
-     "//chrome/browser/resources/new_tab_page_third_party:resources",
-+    "//chrome/browser/search_engines",
-     "//chrome/browser/themes",
-     "//chrome/browser/ui/color:color_headers",
--    "//chrome/browser/ui/search",
--    "//chrome/browser/ui/webui:favicon_source",
-     "//chrome/browser/ui/webui:theme_source",
--    "//chrome/browser/ui/webui/cr_components/most_visited",
-     "//chrome/browser/ui/webui/page_not_available_for_guest",
-     "//chrome/common",
--    "//components/favicon_base",
-     "//components/prefs",
--    "//components/search",
-     "//content/public/browser",
-     "//ui/color",
-     "//ui/gfx:color_utils",
+ # The New Tab Page Third Party WebUI (other than its mojom bindings) is
+@@ -32,6 +29,7 @@ if (!is_android) {
+       "//chrome/browser:browser_public_dependencies",
+       "//chrome/browser/themes",
+       "//chrome/common",
++      "//components/search_engines",
+       "//ui/webui",
+     ]
+   }
+@@ -49,24 +47,22 @@ if (!is_android) {
+       "//base",
+       "//chrome/browser/profiles:profile",
+       "//chrome/browser/resources/new_tab_page_third_party:resources",
++      "//chrome/browser/search_engines",
+       "//chrome/browser/themes",
+       "//chrome/browser/ui/color:color_headers",
+-      "//chrome/browser/ui/search",
+-      "//chrome/browser/ui/webui:favicon_source",
+       "//chrome/browser/ui/webui:theme_source",
+-      "//chrome/browser/ui/webui/cr_components/most_visited",
+       "//chrome/browser/ui/webui/ntp:ntp_resource_cache",
+       "//chrome/browser/ui/webui/page_not_available_for_guest",
+       "//chrome/browser/ui/webui/util",
+       "//chrome/common",
+-      "//components/favicon_base",
+       "//components/prefs",
+-      "//components/search",
++      "//components/search_engines",
+       "//content/public/browser",
+       "//ui/color",
+       "//ui/gfx:color_utils",
+       "//ui/native_theme",
+       "//ui/webui",
++      "//url",
+     ]
+   }
+ }  # if (!is_android)
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
+index 807082e0c3f2a884961a703de72cc6f9dfb5fa77..fff24cdf61c70d1b607644c6646099a2f5500a91 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom
 @@ -5,7 +5,12 @@
@@ -1459,7 +1481,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  
  // A generic theme.
  struct Theme {
-@@ -22,9 +27,6 @@
+@@ -22,9 +27,6 @@ struct Theme {
    string background_position;
    // True if custom background is set.
    bool has_custom_background;
@@ -1469,7 +1491,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  };
  
  // Used by the WebUI page to bootstrap bidirectional communication.
-@@ -39,10 +41,19 @@
+@@ -39,10 +41,19 @@ interface PageHandlerFactory {
  interface PageHandler {
    // Called to update the theme.
    UpdateTheme();
@@ -1490,9 +1512,10 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 +  SetSearchEngines(array<SearchEngine> engines);
  };
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
+index 8061f2f6ef7225a1236a438eaed9115e24180118..7b785eea5144bd113c7bc9508dba0619704c665a 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.cc
-@@ -4,9 +4,14 @@
+@@ -4,8 +4,13 @@
  
  #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h"
  
@@ -1502,13 +1525,12 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 +
 +#include "base/check.h"
 +#include "base/strings/utf_string_conversions.h"
- #include "build/build_config.h"
  #include "chrome/browser/profiles/profile.h"
 +#include "chrome/browser/search_engines/template_url_service_factory.h"
  #include "chrome/browser/themes/theme_properties.h"
  #include "chrome/browser/themes/theme_service.h"
  #include "chrome/browser/themes/theme_service_factory.h"
-@@ -14,7 +19,8 @@
+@@ -15,7 +20,8 @@
  #include "chrome/common/pref_names.h"
  #include "chrome/grit/theme_resources.h"
  #include "components/prefs/pref_service.h"
@@ -1518,10 +1540,10 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  #include "content/public/browser/web_contents.h"
  #include "ui/color/color_provider.h"
  #include "ui/gfx/color_utils.h"
-@@ -41,14 +47,58 @@
-   native_theme_observation_.Observe(ui::NativeTheme::GetInstanceForNativeUi());
-   Observe(web_contents);
- #endif
+@@ -32,16 +38,60 @@ NewTabPageThirdPartyHandler::NewTabPageThirdPartyHandler(
+       receiver_{this, std::move(pending_page_handler)} {
+   // Listen for theme installation.
+   ThemeServiceFactory::GetForProfile(profile_)->AddObserver(this);
 +  template_url_service_ = TemplateURLServiceFactory::GetForProfile(profile_);
 +  CHECK(template_url_service_);
 +  template_url_service_->AddObserver(this);
@@ -1536,8 +1558,8 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  
  void NewTabPageThirdPartyHandler::UpdateTheme() {
    NotifyAboutTheme();
-+}
-+
+ }
+ 
 +void NewTabPageThirdPartyHandler::UpdateSearchEngines() {
 +  if (!template_url_service_) {
 +    page_->SetSearchEngines({});
@@ -1574,10 +1596,12 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 +    return;
 +  }
 +  std::move(callback).Run(search_url.spec());
- }
- 
++}
++
  void NewTabPageThirdPartyHandler::OnThemeChanged() {
-@@ -60,6 +110,40 @@
+   NotifyAboutTheme();
+ }
+@@ -51,19 +101,47 @@ void NewTabPageThirdPartyHandler::OnNativeThemeUpdated(
    NotifyAboutTheme();
  }
  
@@ -1615,14 +1639,12 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 +  page_->SetSearchEngines(std::move(engines));
 +}
 +
- #if BUILDFLAG(IS_ANDROID)
- void NewTabPageThirdPartyHandler::OnColorProviderChanged() {
-   NotifyAboutTheme();
-@@ -68,14 +152,8 @@
- 
  void NewTabPageThirdPartyHandler::NotifyAboutTheme() {
    auto theme = new_tab_page_third_party::mojom::Theme::New();
 -  auto most_visited = most_visited::mojom::MostVisitedTheme::New();
+   const ui::ThemeProvider* theme_provider =
+       webui::GetThemeProviderDeprecated(web_contents_);
+   DCHECK(theme_provider);
    const ui::ColorProvider& color_provider = web_contents_->GetColorProvider();
 -  most_visited->background_color =
 -      color_provider.GetColor(kColorNewTabPageMostVisitedTileBackground);
@@ -1630,44 +1652,52 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -      color_utils::IsDark(most_visited->background_color);
    theme->text_color = color_provider.GetColor(kColorNewTabPageText);
 -  most_visited->is_dark = !color_utils::IsDark(theme->text_color);
- #if BUILDFLAG(IS_ANDROID)
-   theme->color_background = color_utils::SkColorToRgbaString(
-       color_provider.GetColor(kColorNewTabPageBackground));
-@@ -95,6 +173,5 @@
+   theme->color_background = color_utils::SkColorToRgbaString(GetThemeColor(
+       webui::GetNativeThemeDeprecated(web_contents_),
+       web_contents_->GetColorProvider(), kColorNewTabPageBackground));
+@@ -75,6 +153,5 @@ void NewTabPageThirdPartyHandler::NotifyAboutTheme() {
+         theme_provider->HasCustomImage(IDR_THEME_NTP_BACKGROUND);
      theme->id = profile_->GetPrefs()->GetString(prefs::kCurrentThemeID);
    }
- #endif  // BUILDFLAG(IS_ANDROID)
 -  theme->most_visited = std::move(most_visited);
    page_->SetTheme(std::move(theme));
  }
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
+index 39773e46f08ccc2ce1b7b84aa6bf468517cebebb..5be3f495a0d94af72a625326ffa9703ffee486f8 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h
-@@ -9,6 +9,7 @@
- #include "build/build_config.h"
+@@ -5,11 +5,12 @@
+ #ifndef CHROME_BROWSER_UI_WEBUI_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HANDLER_H_
+ #define CHROME_BROWSER_UI_WEBUI_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HANDLER_H_
+ 
++#include <string>
++
+ #include "base/memory/raw_ptr.h"
  #include "chrome/browser/themes/theme_service_observer.h"
  #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom.h"
+-#include "content/public/browser/web_contents.h"
+-#include "content/public/browser/web_contents_observer.h"
 +#include "components/search_engines/template_url_service_observer.h"
- #include "content/public/browser/web_contents.h"
  #include "mojo/public/cpp/bindings/pending_receiver.h"
  #include "mojo/public/cpp/bindings/pending_remote.h"
-@@ -23,6 +24,7 @@
- #endif
+ #include "mojo/public/cpp/bindings/receiver.h"
+@@ -18,6 +19,7 @@
+ #include "ui/native_theme/native_theme_observer.h"
  
  class Profile;
 +class TemplateURLService;
  
  namespace content {
  class WebContents;
-@@ -31,6 +33,7 @@
+@@ -26,6 +28,7 @@ class WebContents;
  class NewTabPageThirdPartyHandler
      : public new_tab_page_third_party::mojom::PageHandler,
        public ThemeServiceObserver,
 +      public TemplateURLServiceObserver,
- #if BUILDFLAG(IS_ANDROID)
-       public content::WebContentsObserver,
- #endif
-@@ -51,6 +54,10 @@
+       public ui::NativeThemeObserver {
+  public:
+   NewTabPageThirdPartyHandler(
+@@ -43,6 +46,10 @@ class NewTabPageThirdPartyHandler
  
    // new_tab_page_third_party::mojom::PageHandler:
    void UpdateTheme() override;
@@ -1678,10 +1708,10 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  
   private:
    // ThemeServiceObserver:
-@@ -66,10 +73,16 @@
-   // ensure the theme is updated when the Activity is recreated.
-   void OnColorProviderChanged() override;
- #endif
+@@ -51,10 +58,16 @@ class NewTabPageThirdPartyHandler
+   // ui::NativeThemeObserver:
+   void OnNativeThemeUpdated(ui::NativeTheme* observed_theme) override;
+ 
 +  // TemplateURLServiceObserver:
 +  void OnTemplateURLServiceChanged() override;
 +  void OnTemplateURLServiceShuttingDown() override;
@@ -1693,18 +1723,17 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
    raw_ptr<content::WebContents> web_contents_;
 +  raw_ptr<TemplateURLService> template_url_service_ = nullptr;
  
- #if BUILDFLAG(IS_ANDROID)
-   // TODO(crbug.com/571788628): On Android a light/dark switch is an Activity
+   // These are located at the end of the list of member variables to ensure the
+   // WebUI page is disconnected before other members are destroyed.
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
+index 151c14c9ab043840b73a7506000404805d1eb68b..0ebc714cd857130d96d62dec582e9b84a28d7480 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.cc
-@@ -7,45 +7,19 @@
+@@ -7,41 +7,16 @@
  #include <memory>
  #include <utility>
  
--#include "build/build_config.h"
 -#include "chrome/browser/browser_features.h"
-+#include "base/check.h"
  #include "chrome/browser/profiles/profile.h"
 -#include "chrome/browser/themes/theme_properties.h"
 -#include "chrome/browser/themes/theme_service.h"
@@ -1713,8 +1742,10 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -#include "chrome/browser/ui/webui/cr_components/most_visited/most_visited_handler.h"
 -#include "chrome/browser/ui/webui/favicon_source.h"
  #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_handler.h"
+-#include "chrome/browser/ui/webui/ntp/ntp_resource_cache.h"
  #include "chrome/browser/ui/webui/page_not_available_for_guest/page_not_available_for_guest_ui.h"
  #include "chrome/browser/ui/webui/theme_source.h"
+-#include "chrome/browser/ui/webui/util/webui_util_desktop.h"
 -#include "chrome/common/pref_names.h"
 -#include "chrome/common/url_constants.h"
  #include "chrome/common/webui_url_constants.h"
@@ -1726,9 +1757,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -#include "components/prefs/pref_service.h"
 -#include "components/search/ntp_features.h"
 -#include "components/strings/grit/components_strings.h"
-+#include "content/public/browser/url_data_source.h"
  #include "content/public/browser/web_contents.h"
-+#include "content/public/browser/web_ui.h"
  #include "content/public/browser/web_ui_data_source.h"
 -#include "ui/base/accelerators/accelerator.h"
 -#include "ui/base/l10n/l10n_util.h"
@@ -1737,17 +1766,12 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  #include "ui/webui/webui_util.h"
 -#include "url/url_util.h"
 -
--#if !BUILDFLAG(IS_ANDROID)
--#include "chrome/browser/ui/webui/ntp/ntp_resource_cache.h"
--#include "chrome/browser/ui/webui/util/webui_util_desktop.h"
--#endif
--
 -using content::BrowserContext;
 -using content::WebContents;
  
  bool NewTabPageThirdPartyUIConfig::IsWebUIEnabled(
      content::BrowserContext* browser_context) {
-@@ -55,145 +29,33 @@
+@@ -51,110 +26,19 @@ bool NewTabPageThirdPartyUIConfig::IsWebUIEnabled(
  
  std::unique_ptr<content::WebUIController>
  NewTabPageThirdPartyUIConfig::CreateWebUIController(content::WebUI* web_ui,
@@ -1765,7 +1789,6 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  namespace {
 -void CreateAndAddNewTabPageThirdPartyUiHtmlSource(Profile* profile,
 -                                                  WebContents* web_contents) {
-+
 +void CreateAndAddNewTabPageThirdPartyUiHtmlSource(Profile* profile) {
    content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
 -      profile, chrome::kChromeUINewTabPageThirdPartyHost);
@@ -1790,24 +1813,6 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -
 -  source->AddLocalizedStrings(kStrings);
 -
--#if BUILDFLAG(IS_ANDROID)
--  // TODO(crbug.com/572046023): Add support for custom background images.
--  // The ThemeProvider lookup methods are not available for Android, as they
--  // extract go through the BrowserWidget, which is Desktop-exclusive.
--  const ui::ColorProvider& color_provider = web_contents->GetColorProvider();
--  const SkColor background_color =
--      color_provider.GetColor(kColorNewTabPageBackground);
--  const SkColor text_color = color_provider.GetColor(kColorNewTabPageText);
--  source->AddString("backgroundPosition", "");
--  source->AddString("backgroundTiling", "");
--  source->AddString("colorBackground",
--                    color_utils::SkColorToRgbaString(background_color));
--  // TODO(crbug.com/40120448): don't get theme id from profile.
--  source->AddString("themeId",
--                    profile->GetPrefs()->GetString(prefs::kCurrentThemeID));
--  source->AddString("hascustombackground", "");
--  source->AddString("isdark", !color_utils::IsDark(text_color) ? "dark" : "");
--#else
 -  const ui::ThemeProvider* theme_provider =
 -      webui::GetThemeProviderDeprecated(web_contents);
 -  // TODO(crbug.com/40823895): Always mock theme provider in tests so that
@@ -1842,7 +1847,6 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -    source->AddString("hascustombackground", "");
 -    source->AddString("isdark", "");
 -  }
--#endif  // BUILDFLAG(IS_ANDROID)
 -
 -  source->AddInteger(
 -      "preconnectStartTimeThreshold",
@@ -1882,25 +1886,35 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
    webui::SetupWebUIDataSource(
        source, kNewTabPageThirdPartyResources,
        IDR_NEW_TAB_PAGE_THIRD_PARTY_NEW_TAB_PAGE_THIRD_PARTY_HTML);
- }
-+
- }  // namespace
- 
+@@ -164,15 +48,9 @@ void CreateAndAddNewTabPageThirdPartyUiHtmlSource(Profile* profile,
  NewTabPageThirdPartyUI::NewTabPageThirdPartyUI(content::WebUI* web_ui)
      : ui::MojoWebUIController(web_ui, /*enable_chrome_send=*/false),
        page_factory_receiver_(this),
 -      most_visited_page_factory_receiver_(this),
        profile_(Profile::FromWebUI(web_ui)),
-       web_contents_(web_ui->GetWebContents()) {
+-      web_contents_(web_ui->GetWebContents()),
+-      navigation_start_time_(base::Time::Now()),
+-      navigation_start_time_ticks_(base::TimeTicks::Now()) {
 -  CreateAndAddNewTabPageThirdPartyUiHtmlSource(profile_, web_contents_);
 -  content::URLDataSource::Add(
 -      profile_, std::make_unique<FaviconSource>(
 -                    profile_, chrome::FaviconUrlFormat::kFavicon2));
++      web_contents_(web_ui->GetWebContents()) {
 +  CreateAndAddNewTabPageThirdPartyUiHtmlSource(profile_);
    content::URLDataSource::Add(profile_,
                                std::make_unique<ThemeSource>(profile_));
  }
-@@ -212,16 +74,6 @@
+@@ -184,8 +62,7 @@ NewTabPageThirdPartyUI::~NewTabPageThirdPartyUI() = default;
+ // static
+ bool NewTabPageThirdPartyUI::IsNewTabPageOrigin(const GURL& url) {
+   return url.DeprecatedGetOriginAsURL() ==
+-         GURL(chrome::kChromeUINewTabPageThirdPartyURL)
+-             .DeprecatedGetOriginAsURL();
++         GURL(chrome::kChromeUINewTabPageURL).DeprecatedGetOriginAsURL();
+ }
+ 
+ void NewTabPageThirdPartyUI::BindInterface(
+@@ -198,16 +75,6 @@ void NewTabPageThirdPartyUI::BindInterface(
    page_factory_receiver_.Bind(std::move(pending_receiver));
  }
  
@@ -1917,7 +1931,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  void NewTabPageThirdPartyUI::CreatePageHandler(
      mojo::PendingRemote<new_tab_page_third_party::mojom::Page> pending_page,
      mojo::PendingReceiver<new_tab_page_third_party::mojom::PageHandler>
-@@ -232,19 +84,3 @@
+@@ -218,21 +85,3 @@ void NewTabPageThirdPartyUI::CreatePageHandler(
        std::move(pending_page_handler), std::move(pending_page), profile_,
        web_contents_);
  }
@@ -1926,22 +1940,28 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -    mojo::PendingRemote<most_visited::mojom::MostVisitedPage> pending_page,
 -    mojo::PendingReceiver<most_visited::mojom::MostVisitedPageHandler>
 -        pending_page_handler) {
--  CHECK(pending_page.is_valid(), base::NotFatalUntil::M162);
+-  DCHECK(pending_page.is_valid());
 -
 -  most_visited_page_handler_ = std::make_unique<MostVisitedHandler>(
 -      std::move(pending_page_handler), std::move(pending_page), profile_,
 -      web_contents_,
 -      std::make_unique<NTPUserDataLogger>(
--          profile_, GURL(chrome::kChromeUINewTabPageThirdPartyURL)));
+-          profile_, GURL(chrome::kChromeUINewTabPageThirdPartyURL),
+-          navigation_start_time_ticks_),
+-      navigation_start_time_);
 -  most_visited_page_handler_->EnableTileTypes(
 -      ntp_tiles::MostVisitedSites::EnableTileTypesOptions().with_top_sites(
 -          true));
 -}
 diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h
+index 7f39af7264d9bc692e01ce0e6cc5a0dbe293b1d5..e3d1e3a6c1289a9959253e18714fde1dd8a37a2e 100644
 --- a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h
 +++ b/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party_ui.h
-@@ -10,14 +10,12 @@
+@@ -8,17 +8,14 @@
+ #include <memory>
+ 
  #include "base/memory/raw_ptr.h"
+-#include "base/time/time.h"
  #include "chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third_party.mojom.h"
  #include "chrome/common/webui_url_constants.h"
 -#include "content/public/browser/web_contents_observer.h"
@@ -1955,7 +1975,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  
  namespace content {
  class WebContents;
-@@ -25,7 +23,6 @@
+@@ -26,7 +23,6 @@ class WebUI;
  }  // namespace content
  
  class GURL;
@@ -1963,7 +1983,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  class NewTabPageThirdPartyHandler;
  class Profile;
  class NewTabPageThirdPartyUI;
-@@ -35,7 +32,7 @@
+@@ -36,7 +32,7 @@ class NewTabPageThirdPartyUIConfig
   public:
    NewTabPageThirdPartyUIConfig()
        : DefaultWebUIConfig(content::kChromeUIScheme,
@@ -1972,7 +1992,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
  
    // content::WebUIConfig:
    std::unique_ptr<content::WebUIController> CreateWebUIController(
-@@ -46,8 +43,7 @@
+@@ -47,8 +43,7 @@ class NewTabPageThirdPartyUIConfig
  
  class NewTabPageThirdPartyUI
      : public ui::MojoWebUIController,
@@ -1982,7 +2002,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
   public:
    explicit NewTabPageThirdPartyUI(content::WebUI* web_ui);
  
-@@ -62,13 +58,6 @@
+@@ -65,13 +60,6 @@ class NewTabPageThirdPartyUI
        mojo::PendingReceiver<new_tab_page_third_party::mojom::PageHandlerFactory>
            pending_receiver);
  
@@ -1996,7 +2016,7 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
   private:
    // new_tab_page::mojom::PageHandlerFactory:
    void CreatePageHandler(
-@@ -76,18 +65,9 @@
+@@ -79,24 +67,11 @@ class NewTabPageThirdPartyUI
        mojo::PendingReceiver<new_tab_page_third_party::mojom::PageHandler>
            pending_page_handler) override;
  
@@ -2014,15 +2034,10 @@ diff --git a/chrome/browser/ui/webui/new_tab_page_third_party/new_tab_page_third
 -      most_visited_page_factory_receiver_;
    raw_ptr<Profile> profile_;
    raw_ptr<content::WebContents> web_contents_;
+-  // Time the NTP started loading. Used for logging the WebUI NTP's load
+-  // performance.
+-  base::Time navigation_start_time_;
+-  base::TimeTicks navigation_start_time_ticks_;
  
-diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
---- a/ui/webui/resources/tools/build_webui.gni
-+++ b/ui/webui/resources/tools/build_webui.gni
-@@ -175,6 +175,7 @@
-     non_preprocessed_files_filter = [
-       "*.jpg",
-       "*.png",
-+      "*.ttf",
-       "*.svg",
-     ]
-     static_non_preprocessed_files =
+   WEB_UI_CONTROLLER_TYPE_DECL();
+ };

@@ -74,7 +74,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-2:
     needs: build-1
-    if: ${{ always() && needs['build-1'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -97,7 +96,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-3:
     needs: build-2
-    if: ${{ always() && needs['build-2'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -120,7 +118,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-4:
     needs: build-3
-    if: ${{ always() && needs['build-3'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -143,7 +140,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-5:
     needs: build-4
-    if: ${{ always() && needs['build-4'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -166,7 +162,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-6:
     needs: build-5
-    if: ${{ always() && needs['build-5'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -189,7 +184,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-7:
     needs: build-6
-    if: ${{ always() && needs['build-6'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -212,7 +206,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-8:
     needs: build-7
-    if: ${{ always() && needs['build-7'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -235,7 +228,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-9:
     needs: build-8
-    if: ${{ always() && needs['build-8'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -258,7 +250,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-10:
     needs: build-9
-    if: ${{ always() && needs['build-9'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -281,7 +272,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-11:
     needs: build-10
-    if: ${{ always() && needs['build-10'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -304,7 +294,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-12:
     needs: build-11
-    if: ${{ always() && needs['build-11'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -327,7 +316,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-13:
     needs: build-12
-    if: ${{ always() && needs['build-12'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -350,7 +338,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-14:
     needs: build-13
-    if: ${{ always() && needs['build-13'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -373,7 +360,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-15:
     needs: build-14
-    if: ${{ always() && needs['build-14'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -396,7 +382,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   build-16:
     needs: build-15
-    if: ${{ always() && needs['build-15'].result == 'success' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
@@ -419,7 +404,6 @@ jobs:
       finished: ${{ steps.stage.outputs.finished }}
   complete:
     needs: build-16
-    if: ${{ always() && needs['build-16'].result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Ensure build finished

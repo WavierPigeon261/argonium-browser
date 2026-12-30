@@ -1,31 +1,22 @@
-diff --git a/extensions/common/extension_urls.cc b/extensions/common/extension_urls.cc
 --- a/extensions/common/extension_urls.cc
 +++ b/extensions/common/extension_urls.cc
-@@ -60,11 +60,14 @@
- 
- }  // namespace
- 
--const char kChromeWebstoreBaseURL[] = "https://chrome.google.com/webstore";
--const char kNewChromeWebstoreBaseURL[] = "https://chromewebstore.google.com/";
+@@ -41,8 +41,9 @@
 +// Keep the Web Store origins intact through domain substitution.
+-const char kChromeWebstoreBaseURL[] = "https://chrome.google.com/webstore";
 +const char kChromeWebstoreBaseURL[] = "https://chrome.google" ".com/webstore";
-+const char kNewChromeWebstoreBaseURL[] =
-+    "https://chromewebstore.google" ".com/";
+-const char kNewChromeWebstoreBaseURL[] = "https://chromewebstore.google.com/";
++const char kNewChromeWebstoreBaseURL[] = "https://chromewebstore.google" ".com/";
+ const char kModernWebGuidanceURL[] =
+     "https://developer.chrome.com/docs/extensions/ai/"
+     "build-with-ai#modern_web_guidance";
  const char kChromeWebstoreUpdateURL[] =
 -    "https://clients2.google.com/service/update2/crx";
--const char kChromeWebstoreApiURL[] = "https://chromewebstore.googleapis.com/";
 +    "https://clients2.google" ".com/service/update2/crx";
-+const char kChromeWebstoreApiURL[] =
-+    "https://chromewebstore.googleapis" ".com/";
- 
- const char kAppMenuUtmSource[] = "ext_app_menu";
- const char kExtensionsMenuUtmSource[] = "ext_extensions_menu";
-diff --git a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+-const char kChromeWebstoreApiURL[] = "https://chromewebstore.googleapis.com/";
++const char kChromeWebstoreApiURL[] = "https://chromewebstore.googleapis" ".com/";
 --- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
 +++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
-@@ -173,15 +173,15 @@
-     },
- 
+@@ -175,12 +175,12 @@
      "google": {
 -      "name": "No Search",
 -      "keyword": "nosearch",
@@ -46,4 +37,3 @@ diff --git a/third_party/search_engines_data/resources/definitions/prepopulated_
 +      "type": "SEARCH_ENGINE_DUCKDUCKGO",
        "id": 1
      },
- 
