@@ -143,6 +143,12 @@
    if (command_line.HasSwitch("extension-mime-request-handling") &&
 --- a/extensions/browser/webstore_installer.cc
 +++ b/extensions/browser/webstore_installer.cc
+@@ -101,1 +101,5 @@
++// Keep Web Store CRX installs out of the regular downloads directory.
++const base::FilePath::CharType kWebstoreDownloadFolder[] =
++    FILE_PATH_LITERAL("Webstore Downloads");
++
+ base::FilePath* g_download_directory_for_tests = nullptr;
 @@ -481,6 +481,21 @@
  
  void WebstoreInstaller::DownloadCrx(const ExtensionId& extension_id,
