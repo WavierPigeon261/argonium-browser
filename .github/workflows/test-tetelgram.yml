@@ -1,0 +1,37 @@
+name: Test Telegram notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: Optional custom test message
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram test alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CUSTOM_MESSAGE: ${{ inputs.message }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$CUSTOM_MESSAGE" ]]; then
+            MESSAGE="$CUSTOM_MESSAGE"
+          else
+            MESSAGE="✅ argonium-builds Telegram test succeeded
+          • Repo: ${{ github.repository }}
+          • Triggered by: ${{ github.actor }}
+          ${RUN_URL}"
+          fi
+          curl -sS --fail -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}" > /dev/null
