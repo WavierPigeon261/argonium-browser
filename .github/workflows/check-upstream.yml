@@ -137,6 +137,32 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "run_candidate=true" >> "$GITHUB_OUTPUT"
 
+  notify-update:
+    needs: sync
+    if: needs.sync.result == 'success' && needs.sync.outputs.update_available == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram new version alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LOCAL_VERSION: ${{ needs.sync.outputs.local_version }}
+          UPSTREAM_VERSION: ${{ needs.sync.outputs.upstream_version }}
+          CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
+          RUN_CANDIDATE: ${{ needs.sync.outputs.run_candidate }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MESSAGE="🆕 argonium-builds detected a Chromium update
+          • Current: ${LOCAL_VERSION:-unknown}
+          • Upstream: ${UPSTREAM_VERSION:-unknown}
+          • Branch: ${CANDIDATE_REF:-none}
+          • Run candidate: ${RUN_CANDIDATE:-false}
+          ${RUN_URL}"
+          curl -sS --fail -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}" > /dev/null
+
   create-pr:
     needs: sync
     if: needs.sync.outputs.update_available == 'true'
@@ -240,6 +266,31 @@ jobs:
             if (failures.length > 0) {
               core.setFailed(`Some architecture workflows could not be dispatched: ${failures.join('; ')}`);
             }
+
+  notify-builds-started:
+    needs:
+      - sync
+      - trigger-builds
+    if: needs['trigger-builds'].result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram build-started alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          UPSTREAM_VERSION: ${{ needs.sync.outputs.upstream_version }}
+          CANDIDATE_REF: ${{ needs.sync.outputs.candidate_ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          MESSAGE="🚀 argonium-builds started Chromium builds
+          • Version: ${UPSTREAM_VERSION:-unknown}
+          • Ref: ${CANDIDATE_REF:-unknown}
+          • Workflows: build-x64.yml, build-x86.yml, build-arm.yml
+          ${RUN_URL}"
+          curl -sS --fail -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}" > /dev/null
 
   notify-failure:
     needs:
